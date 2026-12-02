@@ -1,0 +1,6 @@
+{
+  "name": "Krono - Smart Personal Productivity & Recovery To-Do",
+  "description": "Intelligent personal productivity app featuring Smart Recovery Mode for missed tasks, energy-based task matching, and transparent streak protection.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
