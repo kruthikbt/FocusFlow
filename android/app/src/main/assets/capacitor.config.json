@@ -1,0 +1,11 @@
+{
+	"appId": "com.myday.app",
+	"appName": "MyDay",
+	"webDir": "dist",
+	"server": {
+		"androidScheme": "https"
+	},
+	"android": {
+		"allowMixedContent": false
+	}
+}

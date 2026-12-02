@@ -329,7 +329,7 @@ export default function App() {
 
       {/* Main Content Area */}
       <main className="lg:pl-64 min-h-screen pb-36 lg:pb-12">
-        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-6 sm:pt-8">
+        <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 pt-[max(1.5rem,env(safe-area-inset-top))] sm:pt-8">
           {/* Header Bar */}
           <Header
             userName={preferences.userName}
