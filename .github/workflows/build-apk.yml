@@ -1,0 +1,148 @@
+name: Build MyDay Android Debug APK
+
+on:
+  push:
+    branches:
+      - main
+      - master
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build-apk:
+    name: Build & Publish Debug APK
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js 22
+        uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+
+      - name: Set up Java 21 (Temurin)
+        uses: actions/setup-java@v4
+        with:
+          distribution: 'temurin'
+          java-version: '21'
+
+      - name: Verify Java environment
+        run: |
+          java -version
+          echo "JAVA_HOME=${JAVA_HOME}"
+
+      - name: Install npm dependencies
+        run: |
+          if [ -f package-lock.json ]; then
+            npm ci
+          else
+            npm install
+          fi
+
+      - name: Build web app and sync Capacitor Android project
+        run: npm run build:android
+
+      - name: Set up Gradle caching
+        uses: gradle/actions/setup-gradle@v4
+
+      - name: Build Android Debug APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug --stacktrace --no-daemon
+
+      - name: Verify Debug APK
+        run: |
+          APK_PATH="android/app/build/outputs/apk/debug/app-debug.apk"
+          if [ ! -f "$APK_PATH" ]; then
+            echo "Expected APK not found at $APK_PATH"
+            if [ -d "android/app/build/outputs/apk" ]; then
+              find android/app/build/outputs/apk -type f -name "*.apk"
+            fi
+            exit 1
+          fi
+          if [ ! -s "$APK_PATH" ]; then
+            echo "APK file at $APK_PATH is empty"
+            exit 1
+          fi
+          ls -lh "$APK_PATH"
+
+      - name: Upload debug APK artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+
+      - name: Prepare APK release asset
+        id: prepare_asset
+        run: |
+          ASSET_DIR="$(mktemp -d)"
+          cp android/app/build/outputs/apk/debug/app-debug.apk "${ASSET_DIR}/app-debug.apk"
+          test -s "${ASSET_DIR}/app-debug.apk"
+          echo "asset_path=${ASSET_DIR}/app-debug.apk" >> "$GITHUB_OUTPUT"
+
+      - name: Publish APK to GitHub Releases
+        id: publish_release
+        continue-on-error: true
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh --version
+          ASSET_PATH="${{ steps.prepare_asset.outputs.asset_path }}"
+          if [ ! -f "$ASSET_PATH" ] || [ ! -s "$ASSET_PATH" ]; then
+            echo "Prepared APK asset is missing or empty"
+            exit 1
+          fi
+
+          TAG="debug-apk-build-${GITHUB_RUN_NUMBER}-${GITHUB_RUN_ATTEMPT}"
+          TITLE="MyDay Debug APK Build #${GITHUB_RUN_NUMBER}"
+
+          NOTES_FILE="$(mktemp)"
+          {
+            echo "Automatically generated debug APK for **MyDay** built by GitHub Actions."
+            echo ""
+            echo "- **Run Number:** ${GITHUB_RUN_NUMBER}"
+            echo "- **Run Attempt:** ${GITHUB_RUN_ATTEMPT}"
+            echo "- **Commit SHA:** ${GITHUB_SHA}"
+            echo "- **Type:** Debug APK (signed with standard Android debug keystore for testing on your phone)"
+          } > "$NOTES_FILE"
+
+          gh release create "$TAG" "$ASSET_PATH" \
+            --title "$TITLE" \
+            --target "$GITHUB_SHA" \
+            --latest \
+            --notes-file "$NOTES_FILE"
+
+      - name: Report APK download result
+        if: steps.prepare_asset.outcome == 'success'
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          TAG="debug-apk-build-${GITHUB_RUN_NUMBER}-${GITHUB_RUN_ATTEMPT}"
+          if [ "${{ steps.publish_release.outcome }}" = "success" ]; then
+            RELEASE_URL=$(gh release view "$TAG" --json url --jq '.url')
+            DIRECT_APK_URL="https://github.com/${GITHUB_REPOSITORY}/releases/latest/download/app-debug.apk"
+            echo "Release Tag: $TAG"
+            echo "Release URL: $RELEASE_URL"
+            echo "Direct APK Download: $DIRECT_APK_URL"
+            {
+              echo "### MyDay Debug APK Build Succeeded"
+              echo ""
+              echo "- **DIRECT APK DOWNLOAD:** [${DIRECT_APK_URL}](${DIRECT_APK_URL})"
+              echo "- **GitHub Release:** [${RELEASE_URL}](${RELEASE_URL})"
+              echo "- **Backup Actions Artifact:** \`app-debug-apk\`"
+            } >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "::warning::GitHub Release creation failed, but the APK build succeeded and artifact 'app-debug-apk' is available."
+            {
+              echo "### APK Built (Release Publishing Failed)"
+              echo ""
+              echo "The APK was built successfully and uploaded as the GitHub Actions artifact \`app-debug-apk\`."
+              echo "Publishing to GitHub Releases failed—check workflow permissions (**Settings → Actions → General → Read and write permissions**)."
+            } >> "$GITHUB_STEP_SUMMARY"
+          fi
