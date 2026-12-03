@@ -24,7 +24,7 @@ It combines intelligent task recovery, energy-based task recommendations, and st
 
 ## 🎬 App Demo
 
-**Watch Krono in action:**
+**Watch FocusFlow in action:**
 
 
 https://github.com/user-attachments/assets/c68c3c03-7f82-4115-b0e5-3c9fe890d7a5
@@ -33,7 +33,7 @@ https://github.com/user-attachments/assets/c68c3c03-7f82-4115-b0e5-3c9fe890d7a5
 
 ---
 
-## ✨ Key Features
+##  Key Features
 
 ### 1. 📊 Smart Productivity Dashboard
 - Track daily tasks and completion percentage.
@@ -120,7 +120,7 @@ git clone https://github.com/kruthikbt/MyDay.git
 **2. Navigate to the project**
 
 ```bash
-cd MyDay
+cd FocusFlow
 ```
 
 **3. Install dependencies**
@@ -159,7 +159,7 @@ npm run cap:open
 
 ## 💾 Data Storage
 
-Krono uses browser LocalStorage to persist:
+FocusFlow uses browser LocalStorage to persist:
 - Tasks
 - User preferences
 - Productivity streaks
@@ -171,7 +171,7 @@ Your productivity data is stored locally rather than requiring a user account.
 
 ## 🎯 Project Vision
 
-The goal of Krono is to make productivity more realistic and sustainable.
+The goal of FocusFlow is to make productivity more realistic and sustainable.
 
 Missing a task should not mean losing your entire routine. Krono helps users reorganize, adapt, and continue moving forward.
 
@@ -182,7 +182,7 @@ Missing a task should not mean losing your entire routine. Krono helps users reo
 **Kruthik BT**
 
 - GitHub: [@kruthikbt](https://github.com/kruthikbt)
-- Project Repository: [MyDay – Krono](https://github.com/kruthikbt/MyDay)
+- Project Repository: [FocusFlow](https://github.com/kruthikbt/FocusFlow)
 
 ---
 
