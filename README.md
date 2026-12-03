@@ -1,5 +1,5 @@
 
-#  FocusFlow – Smart Personal Productivity & Recovery To-Do
+#  FocusFlow – Smart Personal Productivity & Recovery To-Do App
 
 <p align="center">
   <img src="https://img.shields.io/badge/React-19-61DAFB?style=for-the-badge&logo=react&logoColor=white" />
